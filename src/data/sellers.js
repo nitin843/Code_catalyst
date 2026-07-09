@@ -1,0 +1,38 @@
+export const sellers = [
+  {
+    id: 's1',
+    name: 'Aama Craft House',
+    owner: 'Mina Shrestha',
+    location: 'Kathmandu',
+    rating: 4.9,
+    joined: '2023',
+    story: 'Family-run shop preserving handmade Dhaka and textile craft.',
+  },
+  {
+    id: 's2',
+    name: 'Himalayan Lokta Studio',
+    owner: 'Tsering Lama',
+    location: 'Lalitpur',
+    rating: 4.8,
+    joined: '2022',
+    story: 'Small studio making sustainable Lokta paper goods.',
+  },
+  {
+    id: 's3',
+    name: 'Janakpur Art Collective',
+    owner: 'Rupa Mandal',
+    location: 'Janakpur',
+    rating: 4.9,
+    joined: '2024',
+    story: 'Mithila artists creating original paintings and home decor.',
+  },
+  {
+    id: 's4',
+    name: 'Pokhara Organic Pantry',
+    owner: 'Suman Gurung',
+    location: 'Pokhara',
+    rating: 4.7,
+    joined: '2023',
+    story: 'Local food products sourced from nearby farms and cooperatives.',
+  },
+]
