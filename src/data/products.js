@@ -1,26 +1,3 @@
-const productImage = (label, primary, secondary) => {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="680" viewBox="0 0 900 680">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="${primary}"/>
-          <stop offset="1" stop-color="${secondary}"/>
-        </linearGradient>
-        <pattern id="dhaka" width="72" height="72" patternUnits="userSpaceOnUse">
-          <path d="M0 36h72M36 0v72M0 0l72 72M72 0L0 72" stroke="rgba(255,255,255,.25)" stroke-width="5"/>
-          <circle cx="36" cy="36" r="8" fill="rgba(255,255,255,.36)"/>
-        </pattern>
-      </defs>
-      <rect width="900" height="680" rx="42" fill="url(#g)"/>
-      <rect width="900" height="680" rx="42" fill="url(#dhaka)" opacity=".55"/>
-      <path d="M0 462c84-34 158-40 228-15 70 25 123 78 199 68 76-10 120-80 205-81 84-1 154 68 268 39v207H0z" fill="rgba(255,255,255,.26)"/>
-      <path d="M103 336l123-132 102 103 54-58 120 128" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="222" y="398" width="456" height="150" rx="32" fill="rgba(255,255,255,.9)"/>
-      <text x="450" y="488" text-anchor="middle" font-family="Arial, sans-serif" font-size="46" font-weight="700" fill="#431407">${label}</text>
-    </svg>`
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
-}
-
 export const productTypes = ['Handmade', 'Organic', 'Cultural', 'Local']
 export const locations = ['Kathmandu', 'Lalitpur', 'Bhaktapur', 'Pokhara', 'Chitwan', 'Dharan', 'Biratnagar', 'Janakpur']
 
@@ -29,6 +6,14 @@ const realProductImages = {
   loktaPaper: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Handmade_wildcrafted_lokta_paper_packaging.png/960px-Handmade_wildcrafted_lokta_paper_packaging.png',
   nepaliTea: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Loose_leaf_darjeeling_tea_twinings.jpg/960px-Loose_leaf_darjeeling_tea_twinings.jpg',
   mithilaArt: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Colorful_Madhubani_painting.jpg/960px-Colorful_Madhubani_painting.jpg',
+  beadedNecklace: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hand%20made%20necklace%20with%20beads.jpg?width=900',
+  bambooBasket: 'https://commons.wikimedia.org/wiki/Special:FilePath/A%20bamboo%20basket%20image%204.JPG?width=900',
+  traditionalShawl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Traditional%20handwoven%20Sindhi%20Lungi%20shawl1.jpg?width=900',
+  organicHoney: 'https://commons.wikimedia.org/wiki/Special:FilePath/Honey%20%28Italian-miele%29%20in%20a%20jar.jpg?width=900',
+  clayPottery: 'https://commons.wikimedia.org/wiki/Special:FilePath/Clay%20pottery.jpeg?width=900',
+  pashminaScarf: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pashmina09.jpg?width=900',
+  carvedMask: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nepalese%20Typical%20Rai%20man%20and%20women%20mask%20Hand%20carved%20Wooden%20Mask%20laughing%20ritual%20Tribal%20Vintage%20wood%20Art.jpg?width=900',
+  spiceBox: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tole%20Spice%20Box.jpg?width=900',
 }
 
 export const products = [
@@ -114,7 +99,7 @@ export const products = [
     stock: 22,
     views: 305,
     status: 'Pending',
-    image: productImage('Beaded Necklace', '#7f1d1d', '#d97706'),
+    image: realProductImages.beadedNecklace,
     description: 'Layered beaded necklace made by hand with warm colors that pair well with traditional and modern outfits.',
   },
   {
@@ -131,7 +116,7 @@ export const products = [
     stock: 15,
     views: 290,
     status: 'Active',
-    image: productImage('Bamboo Basket', '#365314', '#ca8a04'),
+    image: realProductImages.bambooBasket,
     description: 'Lightweight bamboo basket woven for home storage, market visits, and decorative use.',
   },
   {
@@ -148,7 +133,7 @@ export const products = [
     stock: 12,
     views: 610,
     status: 'Active',
-    image: productImage('Traditional Shawl', '#881337', '#f59e0b'),
+    image: realProductImages.traditionalShawl,
     description: 'Soft woven shawl with a traditional border, ideal for cool evenings and festive gatherings.',
   },
   {
@@ -165,7 +150,7 @@ export const products = [
     stock: 35,
     views: 455,
     status: 'Active',
-    image: productImage('Organic Honey', '#92400e', '#fde68a'),
+    image: realProductImages.organicHoney,
     description: 'Raw honey from local beekeepers with a floral aroma and naturally rich sweetness.',
   },
   {
@@ -182,7 +167,7 @@ export const products = [
     stock: 10,
     views: 360,
     status: 'Sold',
-    image: productImage('Clay Pottery', '#78350f', '#fed7aa'),
+    image: realProductImages.clayPottery,
     description: 'Hand-shaped clay pottery set for tea, snacks, or display in a warm natural interior.',
   },
   {
@@ -199,7 +184,7 @@ export const products = [
     stock: 9,
     views: 980,
     status: 'Active',
-    image: productImage('Pashmina Scarf', '#7e22ce', '#f5d0fe'),
+    image: realProductImages.pashminaScarf,
     description: 'Elegant pashmina scarf with a soft handfeel and refined border detail.',
   },
   {
@@ -216,7 +201,7 @@ export const products = [
     stock: 7,
     views: 335,
     status: 'Pending',
-    image: productImage('Carved Mask', '#451a03', '#d6a260'),
+    image: realProductImages.carvedMask,
     description: 'Decorative wooden mask carved by local artisans and finished with earthy natural tones.',
   },
   {
@@ -233,7 +218,7 @@ export const products = [
     stock: 28,
     views: 505,
     status: 'Active',
-    image: productImage('Spice Box', '#991b1b', '#fbbf24'),
+    image: realProductImages.spiceBox,
     description: 'Curated Nepali spice box for everyday cooking, gifting, and discovering regional flavors.',
   },
 ]

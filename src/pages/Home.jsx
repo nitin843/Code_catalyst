@@ -1,4 +1,4 @@
-import { ArrowRight, HandHeart, MapPinned, ShieldCheck, Star, Store, UsersRound } from 'lucide-react'
+import { ArrowRight, HandHeart, MapPin, MapPinned, ShieldCheck, Star, Store, UsersRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Button from '../components/Button.jsx'
@@ -6,75 +6,58 @@ import CategoryCard from '../components/CategoryCard.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import SearchBar from '../components/SearchBar.jsx'
 import SectionTitle from '../components/SectionTitle.jsx'
+import { useCurrency } from '../context/CurrencyContext.jsx'
 import { categories } from '../data/categories.js'
 import { products } from '../data/products.js'
+import { fetchProductOfDay, getFallbackProductOfDay, recordLocalProductClick } from '../services/productOfDayApi.js'
 
-const heroCollections = [
-  {
-    description: "Fresh artisan finds beyond today's featured picks",
-    products: [
-      {
-        name: 'Singing Bowl',
-        tag: 'Sound craft',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Nepal_singing_bowl.jpg/960px-Nepal_singing_bowl.jpg',
-      },
-      {
-        name: 'Prayer Flags',
-        tag: 'Himalayan textile',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Prayer_flags_in_Nepal.jpg/960px-Prayer_flags_in_Nepal.jpg',
-      },
-      {
-        name: 'Carved Masks',
-        tag: 'Wood craft',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Street_hawker_of_Nepalese_Carved_Masks_Kathmandu_Nepal_%282044126965%29.jpg/960px-Street_hawker_of_Nepalese_Carved_Masks_Kathmandu_Nepal_%282044126965%29.jpg',
-      },
-      {
-        name: 'Kathmandu Pottery',
-        tag: 'Clay craft',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Pottery_kathmandu.jpg/960px-Pottery_kathmandu.jpg',
-      },
-    ],
-  },
-  {
-    description: 'Workshop pieces, festival colors, and market treasures',
-    products: [
-      {
-        name: 'Thangka Art',
-        tag: 'Sacred painting',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Nepalese_Thangka_Painter_-_Thangka_Art.jpg/960px-Nepalese_Thangka_Painter_-_Thangka_Art.jpg',
-      },
-      {
-        name: 'Felt Dolls',
-        tag: 'Soft craft',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Felt_Dolls_in_Thamel%2C_Kathmandu_Nepal-8312.jpg/960px-Felt_Dolls_in_Thamel%2C_Kathmandu_Nepal-8312.jpg',
-      },
-      {
-        name: 'Metal Statue',
-        tag: 'Newar craft',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/A_large_Buddha_statue_in_the_workshop_waiting_for_its_turn_to_be_processed.jpg/960px-A_large_Buddha_statue_in_the_workshop_waiting_for_its_turn_to_be_processed.jpg',
-      },
-      {
-        name: 'Market Finds',
-        tag: 'Local bazaar',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Nepal_market.jpg/960px-Nepal_market.jpg',
-      },
-    ],
-  },
-]
+function ProductSpotlightLink({ children, className, item }) {
+  const handleClick = () => {
+    recordLocalProductClick(item.id)
+  }
+
+  return (
+    <Link className={className} onClick={handleClick} to={item.to}>
+      {children}
+    </Link>
+  )
+}
+
+function SpotlightPrice({ price, size = 'large' }) {
+  return (
+    <div className="mt-2">
+      <p className={size === 'large' ? 'text-3xl font-extrabold text-stone-950' : 'text-sm font-bold text-stone-950'}>{price.npr}</p>
+      <p className={size === 'large' ? 'mt-1 text-base font-semibold text-stone-500' : 'mt-1 text-xs font-semibold text-stone-500'}>{price.usd}</p>
+    </div>
+  )
+}
 
 export default function Home() {
   const [query, setQuery] = useState('')
-  const [heroIndex, setHeroIndex] = useState(() => Math.floor(Math.random() * heroCollections.length))
+  const [spotlight, setSpotlight] = useState(getFallbackProductOfDay)
   const navigate = useNavigate()
-  const heroCollection = heroCollections[heroIndex]
+  const { error, formatNpr, formatUsd } = useCurrency()
+  const featuredListing = spotlight.featured
+  const heroListings = spotlight.topPicks
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setHeroIndex((current) => (current + 1) % heroCollections.length)
-    }, 7000)
+    const controller = new AbortController()
+    const priceTools = { currencyError: error, formatNpr, formatUsd }
 
-    return () => window.clearInterval(timer)
-  }, [])
+    fetchProductOfDay({ signal: controller.signal, ...priceTools })
+      .then(setSpotlight)
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setSpotlight(getFallbackProductOfDay(priceTools))
+        }
+      })
+
+    return () => controller.abort()
+  }, [error, formatNpr, formatUsd])
+
+  const trackFeaturedClick = () => {
+    recordLocalProductClick(featuredListing.id)
+  }
 
   const submitSearch = (event) => {
     event.preventDefault()
@@ -85,38 +68,91 @@ export default function Home() {
     <>
       <section className="relative overflow-hidden bg-[#fbf3e4]">
         <div className="absolute inset-x-0 top-0 h-3 bg-[repeating-linear-gradient(90deg,#991b1b_0_24px,#f59e0b_24px_36px,#7c2d12_36px_48px)]" />
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-20 lg:pt-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-12 pt-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8 lg:pb-16 lg:pt-16">
           <div className="flex flex-col justify-center">
-            <p className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-red-800">Made in Nepal, made with care</p>
+            <p className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-red-800">Nepali goods from local makers</p>
             <h1 className="max-w-3xl text-4xl font-extrabold leading-tight text-stone-950 sm:text-5xl lg:text-6xl">
-              Support local Nepali artisans and small businesses.
+              Shop handmade products from trusted local sellers.
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-stone-700">
-              Discover handmade crafts, cultural clothing, organic foods, and local products from sellers across Nepal.
+              Find crafts, clothing, organic foods, and cultural pieces with seller details, ratings, and local pickup context in one place.
             </p>
             <div className="mt-8 max-w-2xl">
               <SearchBar value={query} onChange={setQuery} onSubmit={submitSearch} />
             </div>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button to="/marketplace">Shop Local <ArrowRight className="size-4" aria-hidden="true" /></Button>
-              <Button to="/sell" variant="secondary">Become a Seller</Button>
+              <Button to="/marketplace">Browse Marketplace <ArrowRight className="size-4" aria-hidden="true" /></Button>
+              <Button to="/sell" variant="secondary">Open a Shop</Button>
             </div>
-          </div>
-          <div className="rounded-lg bg-red-900 p-4 shadow-xl">
-            <div className="grid min-h-[420px] gap-3 sm:grid-cols-2">
-              {heroCollection.products.map((item, index) => (
-                <article className={`group relative overflow-hidden rounded-lg bg-stone-100 ${index === 0 ? 'sm:row-span-2' : ''}`} key={item.name}>
-                  <img className="h-full min-h-44 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" src={item.image} alt={item.name} />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-950/80 via-stone-950/45 to-transparent p-4 text-white">
-                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-200">{item.tag}</p>
-                    <h2 className="mt-1 text-lg font-bold">{item.name}</h2>
-                  </div>
-                </article>
+            <div className="mt-8 grid max-w-2xl grid-cols-3 gap-3">
+              {[
+                ['120+', 'Sellers'],
+                ['850+', 'Products'],
+                ['4.8', 'Avg rating'],
+              ].map(([value, label]) => (
+                <div className="rounded-lg border border-red-100 bg-white/70 px-4 py-3" key={label}>
+                  <p className="text-2xl font-extrabold text-stone-950">{value}</p>
+                  <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">{label}</p>
+                </div>
               ))}
             </div>
-            <div className="mt-3 rounded-lg border border-white/35 bg-white/95 p-4 shadow-lg">
-              <p className="text-sm font-bold uppercase tracking-[0.14em] text-red-800">Featured today</p>
-              <p className="mt-1 text-xl font-bold text-stone-950">{heroCollection.description}</p>
+          </div>
+
+          <div className="relative">
+            <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-lg bg-red-900" aria-hidden="true" />
+            <div className="relative grid gap-4">
+              <article className="grid overflow-hidden rounded-lg border border-red-100 bg-white shadow-xl sm:grid-cols-[0.95fr_1.05fr]">
+                <ProductSpotlightLink className="group block min-h-72 overflow-hidden bg-stone-100" item={featuredListing}>
+                  <img className="h-full min-h-72 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" src={featuredListing.image} alt={featuredListing.name} />
+                </ProductSpotlightLink>
+                <div className="flex flex-col p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-red-800">Product of the Day</p>
+                      <h2 className="mt-2 text-2xl font-extrabold text-stone-950">{featuredListing.name}</h2>
+                      <p className="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">{featuredListing.category}</p>
+                    </div>
+                    <span className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-amber-100 px-3 text-sm font-bold text-stone-950">
+                      <Star className="size-4 fill-amber-500 text-amber-500" aria-hidden="true" />
+                      {featuredListing.rating}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-stone-600">{featuredListing.seller}</p>
+                  <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-stone-600">
+                    <MapPin className="size-4 text-red-800" aria-hidden="true" />
+                    {featuredListing.location}
+                  </p>
+                  <div className="mt-auto pt-6">
+                    <p className="mb-2 text-sm font-semibold text-stone-500">{featuredListing.views.toLocaleString()} clicks/views today</p>
+                    <SpotlightPrice price={featuredListing.price} />
+                    <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                      <Button onClick={trackFeaturedClick} to={featuredListing.to}>View Product</Button>
+                      <Button to="/marketplace" variant="secondary">More Top Picks</Button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                {heroListings.map((item) => (
+                  <ProductSpotlightLink className="group overflow-hidden rounded-lg border border-red-100 bg-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg" item={item} key={item.id}>
+                    <div className="overflow-hidden bg-stone-100">
+                      <img className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" src={item.image} alt={item.name} />
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-xs font-bold uppercase tracking-[0.12em] text-red-800">{item.category}</p>
+                        <span className="inline-flex items-center gap-1 text-sm font-bold text-stone-700">
+                          <Star className="size-4 fill-amber-500 text-amber-500" aria-hidden="true" />
+                          {item.rating}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 text-base font-extrabold text-stone-950">{item.name}</h3>
+                      <SpotlightPrice price={item.price} size="small" />
+                    </div>
+                  </ProductSpotlightLink>
+                ))}
+              </div>
             </div>
           </div>
         </div>
