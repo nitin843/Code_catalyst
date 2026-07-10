@@ -1,4 +1,5 @@
 import { products } from '../data/products.js'
+import { fetchProducts } from './productApi.js'
 
 const DAILY_CACHE_KEY = 'nepship-product-of-day'
 const CLICK_CACHE_KEY = 'nepship-local-product-clicks'
@@ -68,13 +69,13 @@ export const fetchLocalProducts = async ({ signal } = {}) => {
     throw new DOMException('Request aborted', 'AbortError')
   }
 
-  await Promise.resolve()
+  const liveProducts = await fetchProducts()
 
   if (signal?.aborted) {
     throw new DOMException('Request aborted', 'AbortError')
   }
 
-  return products
+  return liveProducts
 }
 
 export const getFallbackProductOfDay = (priceTools = {}) => {

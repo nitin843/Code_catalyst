@@ -10,14 +10,14 @@ export default function SellerSignIn() {
     <section className="px-4 py-12 sm:px-6 lg:px-8">
       <AuthForm
         title="Seller sign in"
-        description="Use any email and password for the mock login."
+        description="Sign in with the email address used during seller signup."
         fields={[
           { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
           { name: 'password', label: 'Password', type: 'password', autoComplete: 'current-password' },
         ]}
         submitLabel="Sign in as Seller"
-        onSubmit={(values) => {
-          signIn('seller', values)
+        onSubmit={async (values) => {
+          await signIn('seller', values)
           navigate('/dashboard')
         }}
       />

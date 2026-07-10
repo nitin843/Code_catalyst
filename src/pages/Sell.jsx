@@ -9,7 +9,7 @@ export default function Sell() {
         <div>
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-amber-200">Seller tools</p>
           <h1 className="mt-3 text-4xl font-extrabold">Bring your local shop online.</h1>
-          <p className="mt-4 max-w-2xl leading-7 text-red-50">Create a seller profile, add handmade or local products, and use the dashboard to manage listings in a hackathon-ready flow.</p>
+          <p className="mt-4 max-w-2xl leading-7 text-red-50">Create a seller profile, add handmade or local products, and use the dashboard to manage listings with ease.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Button to="/seller/sign-up" variant="gold">Sign Up as Seller <ArrowRight className="size-4" aria-hidden="true" /></Button>
             <Button to="/seller/sign-in" variant="secondary">Sign In as Seller</Button>

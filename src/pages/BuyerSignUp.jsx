@@ -21,12 +21,13 @@ export default function BuyerSignUp() {
     <section className="px-4 py-12 sm:px-6 lg:px-8">
       <AuthForm
         title="Create a buyer account"
-        description="Browse products, save local favorites, and keep a mock order history."
+        description="Create a buyer account and start shopping with Supabase authentication."
         fields={fields}
         submitLabel="Sign up as Buyer"
-        onSubmit={(values) => {
-          signUp('buyer', values)
+        onSubmit={async (values) => {
+          const result = await signUp('buyer', values)
           navigate('/dashboard')
+          return result
         }}
       />
     </section>

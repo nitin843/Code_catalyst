@@ -22,12 +22,13 @@ export default function SellerSignUp() {
     <section className="px-4 py-12 sm:px-6 lg:px-8">
       <AuthForm
         title="Create a seller account"
-        description="Open a simple shop profile and start managing local product listings."
+        description="Create a seller account and manage your NepShip marketplace profile."
         fields={fields}
         submitLabel="Sign up as Seller"
-        onSubmit={(values) => {
-          signUp('seller', values)
+        onSubmit={async (values) => {
+          const result = await signUp('seller', values)
           navigate('/dashboard')
+          return result
         }}
       />
       <p className="mt-5 text-center text-sm text-stone-600">

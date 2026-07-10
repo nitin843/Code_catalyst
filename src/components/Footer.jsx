@@ -51,7 +51,7 @@ export default function Footer() {
             <Logo className="h-16" inverted />
           </div>
           <p className="mt-4 max-w-md text-sm leading-6 text-stone-400">
-            A hackathon prototype for discovering handmade, cultural, organic, and local Nepali products.
+            A trusted marketplace for discovering handmade, cultural, organic, and local Nepali products from verified sellers.
           </p>
         </div>
         <div>

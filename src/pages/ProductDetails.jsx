@@ -1,4 +1,5 @@
 import { MapPin, MessageCircle, ShieldCheck, Star } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Button from '../components/Button.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -6,13 +7,56 @@ import Price from '../components/Price.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import SectionTitle from '../components/SectionTitle.jsx'
 import { useCart } from '../context/CartContext.jsx'
-import { products } from '../data/products.js'
-import { sellers } from '../data/sellers.js'
+import { fetchProductBySlug, fetchRelatedProducts } from '../services/productApi.js'
 
 export default function ProductDetails() {
   const { slug } = useParams()
   const { addToCart } = useCart()
-  const product = products.find((item) => item.slug === slug)
+  const [product, setProduct] = useState(null)
+  const [related, setRelated] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+
+  useEffect(() => {
+    let mounted = true
+
+    setLoading(true)
+    setLoadError('')
+
+    fetchProductBySlug(slug)
+      .then(async (item) => {
+        if (!mounted) return
+        setProduct(item)
+        setRelated(item ? await fetchRelatedProducts(item) : [])
+      })
+      .catch((error) => {
+        if (!mounted) return
+        setLoadError(error.message || 'Unable to load product.')
+      })
+      .finally(() => {
+        if (mounted) setLoading(false)
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [slug])
+
+  if (loading) {
+    return (
+      <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+        <p className="rounded-lg border border-stone-200 bg-white p-5 text-sm font-semibold text-stone-600 shadow-sm">Loading product...</p>
+      </section>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+        <EmptyState title="Unable to load product" message={loadError} actionLabel="Back to Marketplace" actionTo="/marketplace" />
+      </section>
+    )
+  }
 
   if (!product) {
     return (
@@ -21,9 +65,6 @@ export default function ProductDetails() {
       </section>
     )
   }
-
-  const seller = sellers.find((item) => item.id === product.sellerId)
-  const related = products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 3)
 
   return (
     <>
@@ -48,9 +89,9 @@ export default function ProductDetails() {
           <p className="mt-5 leading-8 text-stone-600">{product.description}</p>
           <div className="mt-6 rounded-lg bg-[#fbf3e4] p-5">
             <h2 className="font-bold text-stone-950">Seller information</h2>
-            <p className="mt-2 font-semibold text-stone-800">{seller?.name || product.sellerName}</p>
-            <p className="mt-1 flex items-center gap-2 text-sm text-stone-600"><MapPin className="size-4" aria-hidden="true" /> {seller?.location || product.location}</p>
-            <p className="mt-3 text-sm leading-6 text-stone-600">{seller?.story}</p>
+            <p className="mt-2 font-semibold text-stone-800">{product.sellerName}</p>
+            <p className="mt-1 flex items-center gap-2 text-sm text-stone-600"><MapPin className="size-4" aria-hidden="true" /> {product.location}</p>
+            <p className="mt-3 text-sm leading-6 text-stone-600">This product was listed by a NepShip seller and is available for buyers in the marketplace.</p>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <Button onClick={() => addToCart(product)}>Add to Cart</Button>
@@ -59,7 +100,7 @@ export default function ProductDetails() {
               Contact Seller
             </Button>
           </div>
-          <p className="mt-5 flex items-center gap-2 text-sm text-stone-500"><ShieldCheck className="size-4 text-red-800" aria-hidden="true" /> Mock checkout and seller contact for hackathon demo.</p>
+          <p className="mt-5 flex items-center gap-2 text-sm text-stone-500"><ShieldCheck className="size-4 text-red-800" aria-hidden="true" /> Secure checkout and seller contact are handled through NepShip.</p>
         </div>
       </section>
       <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">

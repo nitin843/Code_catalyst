@@ -25,6 +25,11 @@ export default function ProductCard({ product }) {
             {product.name}
           </Link>
           <Price amount={product.price} className="mt-1" />
+          {product.recommendationReason && (
+            <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold leading-6 text-amber-900">
+              {product.recommendationReason}
+            </p>
+          )}
         </div>
         <div className="space-y-1 text-sm text-stone-600">
           <p>{product.sellerName}</p>

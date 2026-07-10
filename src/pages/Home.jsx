@@ -10,6 +10,7 @@ import { useCurrency } from '../context/CurrencyContext.jsx'
 import { categories } from '../data/categories.js'
 import { products } from '../data/products.js'
 import { fetchProductOfDay, getFallbackProductOfDay, recordLocalProductClick } from '../services/productOfDayApi.js'
+import { fetchProducts, getMarketplaceStats } from '../services/productApi.js'
 
 function ProductSpotlightLink({ children, className, item }) {
   const handleClick = () => {
@@ -35,6 +36,8 @@ function SpotlightPrice({ price, size = 'large' }) {
 export default function Home() {
   const [query, setQuery] = useState('')
   const [spotlight, setSpotlight] = useState(getFallbackProductOfDay)
+  const [featuredProducts, setFeaturedProducts] = useState(() => products.slice(0, 4))
+  const [marketplaceStats, setMarketplaceStats] = useState({ sellers: 0, products: 0, districts: 0, averageRating: 0 })
   const navigate = useNavigate()
   const { error, formatNpr, formatUsd } = useCurrency()
   const featuredListing = spotlight.featured
@@ -55,9 +58,35 @@ export default function Home() {
     return () => controller.abort()
   }, [error, formatNpr, formatUsd])
 
+  useEffect(() => {
+    let mounted = true
+
+    Promise.all([fetchProducts(), getMarketplaceStats()]).then(([items, stats]) => {
+      if (!mounted) return
+      if (items.length > 0) setFeaturedProducts(items.slice(0, 4))
+      setMarketplaceStats(stats)
+    })
+
+    return () => {
+      mounted = false
+    }
+  }, [])
+
   const trackFeaturedClick = () => {
     recordLocalProductClick(featuredListing.id)
   }
+
+  const heroStats = [
+    [String(marketplaceStats.sellers), 'Sellers'],
+    [String(marketplaceStats.products), 'Products'],
+    [marketplaceStats.averageRating ? marketplaceStats.averageRating.toFixed(1) : '0.0', 'Avg rating'],
+  ]
+
+  const marketplaceSummaryStats = [
+    [String(marketplaceStats.sellers), 'Local sellers'],
+    [String(marketplaceStats.products), 'Products listed'],
+    [String(marketplaceStats.districts), 'Districts covered'],
+  ]
 
   const submitSearch = (event) => {
     event.preventDefault()
@@ -85,11 +114,7 @@ export default function Home() {
               <Button to="/sell" variant="secondary">Open a Shop</Button>
             </div>
             <div className="mt-8 grid max-w-2xl grid-cols-3 gap-3">
-              {[
-                ['120+', 'Sellers'],
-                ['850+', 'Products'],
-                ['4.8', 'Avg rating'],
-              ].map(([value, label]) => (
+              {heroStats.map(([value, label]) => (
                 <div className="rounded-lg border border-red-100 bg-white/70 px-4 py-3" key={label}>
                   <p className="text-2xl font-extrabold text-stone-950">{value}</p>
                   <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">{label}</p>
@@ -169,7 +194,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionTitle eyebrow="Local finds" title="Featured products" description="Demo listings with Nepali themes, seller details, ratings, and cart actions." />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {products.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} />)}
+            {featuredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
           </div>
         </div>
       </section>
@@ -201,7 +226,7 @@ export default function Home() {
               title: 'Local reach',
               text: 'Explore sellers by city, district, and product type with map locations for each shop.',
               to: '/local-reach',
-              stat: '18',
+              stat: String(marketplaceStats.districts),
               statLabel: 'districts',
               chips: ['Map locations', 'City filters', 'Local products'],
               accent: 'from-stone-900 to-red-900',
@@ -256,11 +281,7 @@ export default function Home() {
 
       <section className="bg-[#fbf3e4] py-12">
         <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
-          {[
-            ['120+', 'Local sellers'],
-            ['850+', 'Products listed'],
-            ['18', 'Districts covered'],
-          ].map(([value, label]) => (
+          {marketplaceSummaryStats.map(([value, label]) => (
             <div className="rounded-lg bg-white p-6 text-center shadow-sm" key={label}>
               <Store className="mx-auto size-7 text-red-800" aria-hidden="true" />
               <p className="mt-3 text-3xl font-extrabold text-stone-950">{value}</p>

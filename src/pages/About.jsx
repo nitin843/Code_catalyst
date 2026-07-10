@@ -8,7 +8,7 @@ export default function About() {
         <SectionTitle
           eyebrow="About"
           title="A local-first marketplace for Nepali makers"
-          description="Nepal Local Artisan Marketplace is a hackathon prototype designed to help artisans, small businesses, and local sellers reach more customers with a simple digital storefront."
+          description="NepShip helps artisans, small businesses, and local sellers reach more customers with a simple digital storefront."
         />
       </div>
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">

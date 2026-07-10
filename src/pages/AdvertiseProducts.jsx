@@ -66,7 +66,6 @@ export default function AdvertiseProducts() {
         <SectionTitle
           eyebrow="Boost plans"
           title="Choose a product promotion package"
-          description="Mock pricing for the prototype. A payment gateway can be connected later for real checkout."
         />
         <div className="mb-6 rounded-lg border border-stone-200 bg-white p-4 text-sm text-stone-600 shadow-sm">
           {usdToNpr ? (

@@ -21,7 +21,8 @@ import SellerSignUp from '../pages/SellerSignUp.jsx'
 import TrustworthySellers from '../pages/TrustworthySellers.jsx'
 
 function RequireRole({ role, children }) {
-  const { user } = useAuth()
+  const { loading, user } = useAuth()
+  if (loading) return <div className="px-4 py-16 text-center font-semibold text-stone-600">Loading account...</div>
   if (!user) return <Navigate to={role === 'seller' ? '/seller/sign-in' : '/buyer/sign-in'} replace />
   if (user.role !== role) return <Navigate to="/dashboard" replace />
   return children
